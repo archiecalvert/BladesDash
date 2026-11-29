@@ -4,6 +4,8 @@ import type { ReactElement } from "react"
 import { BaseMenuData } from "../../data/baseMenuData"
 import { MenuComponent, MenuStateMachineActions } from "../../types/menus"
 import { GlobalState } from "../globalStore"
+import { GamesStoreState } from "../gamesStore"
+import { DriveInfo, FileEntry } from "../../utils/fileOperations"
 
 export interface MenuState {
     menuData: BladeData[]
@@ -14,13 +16,13 @@ export interface MenuState {
         maxTabIndexY: number | undefined,
         subMenu: MenuComponent,
         startTabIndexX?: number,
-        startTabIndexY?: number
+        startTabIndexY?: number,
+        params?: AdditionalStateParameters
     ) => void
 
     popMenuData: (page: number) => void
     peekTopMenu: (page: number) => MenuDataState | undefined
 
-    // Dynamically update navigation boundaries
     setNavigationBounds: (
         page: number,
         maxTabIndexX?: number,
@@ -37,6 +39,7 @@ export interface MenuState {
     triggerMenuInput: (
         page: number,
         globalStore: GlobalState,
+        gamesStore: GamesStoreState,
         input: keyof MenuStateMachineActions,
     ) => void
 }
@@ -46,12 +49,18 @@ export interface BladeData {
     filter: ReactElement
 }
 
+export interface AdditionalStateParameters {
+    selectedDrive?: DriveInfo,
+    fileEntry?: FileEntry
+}
+
 export interface MenuDataState {
     tabIndexX: number
     tabIndexY: number
     maxTabIndexX?: number
     maxTabIndexY?: number
     content: MenuComponent
+    params?: AdditionalStateParameters
 }
 
 export const fromMenuStore = create<MenuState>((set, get) => ({
@@ -63,7 +72,8 @@ export const fromMenuStore = create<MenuState>((set, get) => ({
         maxTabIndexY,
         subMenu,
         startTabIndexX = 0,
-        startTabIndexY = 0
+        startTabIndexY = 0,
+        params
     ) => {
         set((state) => ({
             menuData: state.menuData.map((menu, index) =>
@@ -79,6 +89,7 @@ export const fromMenuStore = create<MenuState>((set, get) => ({
                                 tabIndexY: startTabIndexY,
                                 maxTabIndexX,
                                 maxTabIndexY,
+                                params,
                             }
                         ]
                     }
@@ -104,7 +115,6 @@ export const fromMenuStore = create<MenuState>((set, get) => ({
         return menuData?.[menuData.length - 1]
     },
 
-    // Update the navigation boundaries of the active submenu
     setNavigationBounds: (page, maxTabIndexX, maxTabIndexY) => {
         set((state) => ({
             menuData: state.menuData.map((menu, index) => {
@@ -125,7 +135,6 @@ export const fromMenuStore = create<MenuState>((set, get) => ({
                             maxTabIndexX,
                             maxTabIndexY,
 
-                            // Clamp current selection only when bounded
                             tabIndexX: maxTabIndexX === undefined
                                 ? subMenu.tabIndexX
                                 : Math.min(
@@ -288,7 +297,7 @@ export const fromMenuStore = create<MenuState>((set, get) => ({
         get().decreaseTabIndexY(page, tabIndexY)
     },
 
-    triggerMenuInput: (page, globalStore, input) => {
+    triggerMenuInput: (page, globalStore, gamesStore, input) => {
         const currentMenu = get().peekTopMenu(page)
 
         if (!currentMenu) return
@@ -300,6 +309,7 @@ export const fromMenuStore = create<MenuState>((set, get) => ({
             tabIndexX,
             tabIndexY,
             globalStore,
+            gamesStore,
             menuStore
         })
     },

@@ -15,8 +15,8 @@ impl AudioManager {
         let (sender, receiver) = mpsc::channel::<String>();
 
         thread::spawn(move || {
-            let stream = OutputStreamBuilder::open_default_stream()
-                .expect("Failed to open audio output");
+            let stream =
+                OutputStreamBuilder::open_default_stream().expect("Failed to open audio output");
 
             while let Ok(filename) = receiver.recv() {
                 let path = app
@@ -27,11 +27,10 @@ impl AudioManager {
                     )
                     .expect("Failed to resolve audio path");
 
-                let file = File::open(path)
-                    .expect("Failed to open audio file");
+                let file = File::open(path).expect("Failed to open audio file");
 
-                let source = Decoder::try_from(BufReader::new(file))
-                    .expect("Failed to decode audio");
+                let source =
+                    Decoder::try_from(BufReader::new(file)).expect("Failed to decode audio");
 
                 let sink = Sink::connect_new(stream.mixer());
 
@@ -51,9 +50,6 @@ impl AudioManager {
 }
 
 #[tauri::command]
-pub fn play_audio(
-    audio_manager: tauri::State<'_, AudioManager>,
-    filename: String,
-) {
+pub fn play_audio(audio_manager: tauri::State<'_, AudioManager>, filename: String) {
     audio_manager.play_sound(filename);
 }

@@ -4,12 +4,12 @@ import { DiscDrive } from "../../../components/DiscDrive/component"
 import { StandardButton } from "../../../components/Buttons/StandardButton/component"
 import { MenuUnderlay } from "../../../components/MenuUnderlay/component"
 import { MENU_Z_INDEX } from "../../../utils/constants"
-import Xbox360Logo from "../../../assets/Images/Xbox_360.png"
 import type { CSSProperties } from "react"
 import "./index.css"
 import { MenuContentContainer } from "../../../components/MenuContentContainer/component"
 import { PlayerCardButton } from "../../../components/PlayerCardButton/component"
 
+import Xbox360Logo from "../../../assets/Images/Xbox_360.png"
 import GamesLibraryImage from "../../../assets/icons/games/library.png"
 import AchievementsImage from "../../../assets/icons/games/achievements.png"
 import PlayedGamesImage from "../../../assets/icons/games/played.png"
@@ -65,25 +65,25 @@ export const GamesMenuContent: MenuComponent = Object.assign(
     },
     {
         stateMachine: {
-            triggerUpInput: (context: StateMachineData) => {
+            triggerUpInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
                 if (context.menuStore.decreaseTabIndexY(currentPage, 1)) PlaySound(SOUNDS.MENU_NAVIGATION)
             },
 
-            triggerDownInput: (context: StateMachineData) => {
+            triggerDownInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
                 if (context.menuStore.increaseTabIndexY(currentPage, 1)) PlaySound(SOUNDS.MENU_NAVIGATION)
             },
 
-            triggerLeftInput: (context: StateMachineData) => {
+            triggerLeftInput: async(context: StateMachineData) => {
                 context.globalStore.setCurrentPage(prev => prev - 1)
             },
             
-            triggerRightInput: (context: StateMachineData) => {
+            triggerRightInput: async(context: StateMachineData) => {
                 context.globalStore.setCurrentPage(prev => prev + 1)
             },
 
-            triggerEnterInput: (context: StateMachineData) => {
+            triggerEnterInput: async(context: StateMachineData) => {
                 PlaySound(SOUNDS.SELECT)    
                 const menus: Record<number, MenuDataState> = {
                     1: {
@@ -124,7 +124,7 @@ export const GamesMenuContent: MenuComponent = Object.assign(
                 PlaySound(SOUNDS.SECOND_LEVEL_OPEN)
             },
 
-            triggerBackInput: (context: StateMachineData) => {
+            triggerBackInput: async(context: StateMachineData) => {
                 
             }
         }

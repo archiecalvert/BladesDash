@@ -17,8 +17,9 @@ import MyGames from "../../../../assets/Rips/bl/$flash_dash/ico_64x_allgames.png
 import LastPlayedIcon from "../../../../assets/Rips/bl/$flash_dash/ico_64x_playedgames.png"
 import FriendsPlayingNowIcon from "../../../../assets/Rips/bl/$flash_dash/ico_64x_FriendsPlaying.png"
 import GamesStoreIcon from "../../../../assets/Rips/bl/$flash_dash/ico_64x_Controller.png"
-import AutoDownloadsIcon from "../../../../assets/Rips/bl/$flash_dash/ico_64x_Downloads.png"
+import ManageLibraryIcon from "../../../../assets/Rips/bl/$flash_dash/ico_96x_HD.png"
 import { GamesLibraryMyGamesMenuContent } from "./MyGames"
+import { GameTitleData } from "../../../../stores/gamesStore"
 
 export const GamesLibraryMenuContent: MenuComponent = Object.assign(
     function GamesLibraryMenuContent() {
@@ -45,7 +46,7 @@ export const GamesLibraryMenuContent: MenuComponent = Object.assign(
                                 <GamesMenuButton selected={tabIndexY === 2} iconImage={LastPlayedIcon}>Last Played Game</GamesMenuButton>
                                 <GamesMenuButton selected={tabIndexY === 3} iconImage={FriendsPlayingNowIcon}>Friends Playing Now</GamesMenuButton>
                                 <GamesMenuButton selected={tabIndexY === 4} iconImage={GamesStoreIcon}>Games Store</GamesMenuButton>
-                                <GamesMenuButton selected={tabIndexY === 5} iconImage={AutoDownloadsIcon}>Auto Downloads</GamesMenuButton>
+                                <GamesMenuButton selected={tabIndexY === 5} iconImage={ManageLibraryIcon}>Manage Library</GamesMenuButton>
                             </ButtonGroup>
                             <MenuTooltip disableTopShadow disableSideShadow>
                                 {Object.values(strings.menus.games$games_library).map((string, index) => {
@@ -56,7 +57,7 @@ export const GamesLibraryMenuContent: MenuComponent = Object.assign(
                                             })
                                         }
                                         return Object.values(string).map(s => {
-                                            if (typeof s !== "string") return null
+                                            if (typeof s === "function") return null
                                             return <p>{s}</p>
                                         })
                                     }
@@ -71,25 +72,40 @@ export const GamesLibraryMenuContent: MenuComponent = Object.assign(
     },
     {
         stateMachine: {
-            triggerUpInput: (context: StateMachineData) => {
+            triggerUpInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
                 if (context.menuStore.decreaseTabIndexY(currentPage, 1)) PlaySound(SOUNDS.MENU_NAVIGATION)
             },
 
-            triggerDownInput: (context: StateMachineData) => {
+            triggerDownInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
                 if (context.menuStore.increaseTabIndexY(currentPage, 1)) PlaySound(SOUNDS.MENU_NAVIGATION)
             },
 
-            triggerLeftInput: (context: StateMachineData) => {
+            triggerLeftInput: async(context: StateMachineData) => {
             },
 
-            triggerRightInput: (context: StateMachineData) => {
+            triggerRightInput: async(context: StateMachineData) => {
 
             },
 
-            triggerEnterInput: (context: StateMachineData) => {
-                PlaySound(SOUNDS.SELECT)    
+            triggerEnterInput: async(context: StateMachineData) => {
+                PlaySound(SOUNDS.SELECT) 
+                if (context.tabIndexY == 4) {
+                    const title: GameTitleData = {
+                        title: "Celeste",
+                        gameLocationPath: "/Users/archiecalvert/Library/Application\ Support/Steam/steamapps/common/Celeste/Celeste.app"
+                    }
+                    context.gamesStore.deleteGame(title.gameLocationPath)
+                }
+                if (context.tabIndexY == 5) {
+                    const title: GameTitleData = {
+                        title: "Celeste",
+                        gameLocationPath: "/Users/archiecalvert/Library/Application\ Support/Steam/steamapps/common/Celeste/Celeste.app"
+                    }
+                    context.gamesStore.addGame(title)
+                }
+
                 const menus: Record<number, MenuDataState> = {
                     1: {
                         tabIndexX: 0,
@@ -112,7 +128,7 @@ export const GamesLibraryMenuContent: MenuComponent = Object.assign(
                 context.globalStore.setFullyHideMenus(true)
             },
 
-            triggerBackInput: (context: StateMachineData) => {
+            triggerBackInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
                 context.menuStore.popMenuData(currentPage)
                 context.globalStore.setFullyHideMenus(false)

@@ -1,7 +1,6 @@
 import { motion, useAnimationControls } from "motion/react"
 import "./component.css"
 import { CSSProperties, ReactNode, useEffect } from "react"
-import Shadow from "../../assets/shadow-horizontal.png"
 import {UI_Z_INDEX} from "../../utils/constants"
 
 interface GamesMenuButtonProps {

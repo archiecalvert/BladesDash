@@ -15,6 +15,7 @@ import { useRef, useEffect } from "react"
 import { fromGlobalStore } from "../stores/globalStore"
 import { fromMenuStore } from "../stores/menuStore"
 import { PlaySound, SOUNDS } from "../utils/tauriWrapper"
+import { fromGamesStore } from "../stores/gamesStore"
 
 export function useInputManager() {
     const REPEAT_SPEED = BLADE_SWIPE_ANIMATION_DURATION * 1000
@@ -31,6 +32,7 @@ export function useInputManager() {
     const triggerMenuInput = fromMenuStore(state => state.triggerMenuInput)
     const initialAnimationCompleted = fromGlobalStore(state => state.initialAnimationCompleted)
 
+    const gamesStore = fromGamesStore()
     const globalStore = fromGlobalStore()
 
     const currentPageRef = useRef(currentPage)
@@ -49,27 +51,27 @@ export function useInputManager() {
         
         function fireAssociatedKeyEvents(key: string) {
             if (RIGHT_KEYS.includes(key)) {
-                triggerMenuInput(currentPageRef.current, globalStore, "triggerRightInput")
+                triggerMenuInput(currentPageRef.current, globalStore, gamesStore, "triggerRightInput")
             }
 
             if (LEFT_KEYS.includes(key)) {
-                triggerMenuInput(currentPageRef.current, globalStore, "triggerLeftInput")
+                triggerMenuInput(currentPageRef.current, globalStore, gamesStore, "triggerLeftInput")
             }
 
             if (DOWN_KEYS.includes(key)) {
-                triggerMenuInput(currentPageRef.current, globalStore, "triggerDownInput")
+                triggerMenuInput(currentPageRef.current, globalStore, gamesStore, "triggerDownInput")
             }
 
             if (UP_KEYS.includes(key)) {
-                triggerMenuInput(currentPageRef.current, globalStore, "triggerUpInput")
+                triggerMenuInput(currentPageRef.current, globalStore, gamesStore, "triggerUpInput")
             }
 
             if (A_KEYS.includes(key)) {
-                triggerMenuInput(currentPageRef.current, globalStore, "triggerEnterInput")
+                triggerMenuInput(currentPageRef.current, globalStore, gamesStore, "triggerEnterInput")
             }
             
             if (B_KEYS.includes(key)) {
-                triggerMenuInput(currentPageRef.current, globalStore, "triggerBackInput")
+                triggerMenuInput(currentPageRef.current, globalStore, gamesStore, "triggerBackInput")
             }
         }
 

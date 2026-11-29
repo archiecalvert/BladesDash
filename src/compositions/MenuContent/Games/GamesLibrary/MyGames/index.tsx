@@ -1,79 +1,79 @@
 import { MenuTitle } from "../../../../../components/MenuTitle/component"
 import { MENU_Z_INDEX } from "../../../../../utils/constants"
-import { useEffect, useState, type CSSProperties } from "react"
+import { useEffect, type CSSProperties } from "react"
 import "./index.css"
+
 import { MenuContentContainer } from "../../../../../components/MenuContentContainer/component"
 import { fromGlobalStore } from "../../../../../stores/globalStore"
-import { fromMenuStore } from "../../../../../stores/menuStore"
+import { fromMenuStore, MenuDataState } from "../../../../../stores/menuStore"
+import { fromGamesStore, ALL_GAMES_CATEGORY } from "../../../../../stores/gamesStore"
+
 import { MenuComponent, StateMachineData } from "../../../../../types/menus"
 import { PlaySound, SOUNDS } from "../../../../../utils/tauriWrapper"
 import { MenuSelectionCarousel } from "../../../../../components/MenuSelectionCarousel/component"
-import { ButtonGroup } from "../../../../../components/Buttons/ButtonGroup/component"
-import { StandardButton } from "../../../../../components/Buttons/StandardButton/component"
 import { GameTileButton } from "../../../../../components/Buttons/GameTileButton/component"
 import { LimitedButtonGroup } from "../../../../../components/Buttons/LimitedButtonGroup/component"
+import { GamesLibraryMyGamesMenuStubContent } from "./GameMenuStub"
+import { useSetNavigationBounds } from "../../../../../hooks/useSetNavigationBounds"
 
 export const GamesLibraryMyGamesMenuContent: MenuComponent = Object.assign(
     function GamesLibraryMyGamesMenuContent() {
-        const GAMES = [
-            ["Halo 3", "Gears of War 2", "Forza Motorsport 4", "Fable II", "Call of Duty: Black Ops", "Red Dead Redemption", "Minecraft: Xbox 360 Edition", "Skate 3", "Left 4 Dead 2", "GTA IV", "Halo Reach", "Portal 2"],
-            ["GTA V", "Halo 3", "Forza Horizon", "Fable III", "Call of Duty: Modern Warfare 2", "Skate 3", "Mass Effect 2", "Gears of War 3", "Batman: Arkham City", "Bioshock Infinite", "Red Dead Redemption", "Far Cry 3"],
-            ["Gears of War", "Halo Reach", "Assassin's Creed II", "Forza Motorsport 4", "Call of Duty: Black Ops II", "Borderlands 2", "Minecraft: Xbox 360 Edition", "Fable II", "Dead Space", "Alan Wake", "Portal 2", "Saints Row: The Third"],
-            ["Halo 4", "GTA V", "Gears of War 3", "Forza Horizon", "Skate 2", "Fallout 3", "Call of Duty: Modern Warfare 3", "Red Dead Redemption", "Batman: Arkham Asylum", "Left 4 Dead 2", "Bioshock", "Crackdown"]
-        ];
-
-        const [gamesList, setGamesList] = useState<string[]>(GAMES[0])
-
-        const menuNames = [
-            "All Games",
-            "Arcade",
-            "Demos",
-            "Recently Downloaded",
-            "Recently Played",
-        ]
-
         const currentOpenPage = fromGlobalStore(state => state.currentPage)
+
         const currentMenuState = fromMenuStore(state => {
             const content = state.menuData[currentOpenPage - 1]?.content
             return content?.[content.length - 1]
         })
-        const setNavigationBounds = fromMenuStore(
-            state => state.setNavigationBounds
-        )
+
+        const setNavigationBounds = fromMenuStore(state => state.setNavigationBounds)
         const resetTabIndexY = fromMenuStore(state => state.resetTabIndexY)
+
         const tabIndexY = currentMenuState?.tabIndexY ?? 0
         const tabIndexX = currentMenuState?.tabIndexX ?? 0
 
+        const games = fromGamesStore(state => state.games)
+        const categories = fromGamesStore(state => state.categories)
+
+        const menuNames = [ ALL_GAMES_CATEGORY, ...Object.keys(categories).filter( category => category !== ALL_GAMES_CATEGORY ) ]
+
+        const selectedCategory = menuNames.length > 0 ? menuNames[Math.abs(tabIndexX % menuNames.length)] : ALL_GAMES_CATEGORY
+
+        const gamesList = (categories[selectedCategory] ?? [])
+            .map(gamePath => games[gamePath])
+            .filter(game => game !== undefined)
+
+        useSetNavigationBounds(gamesList.length - 1)
 
         useEffect(() => {
-            setNavigationBounds(
-                currentOpenPage,
-                undefined,
-                gamesList.length - 1
-            )
-        }, [currentOpenPage, gamesList.length, setNavigationBounds])
-
-        useEffect(() => {
-            setGamesList(GAMES[Math.abs(tabIndexX % GAMES.length)])
             resetTabIndexY(currentOpenPage)
-        }, [tabIndexX])
-    
+        }, [currentOpenPage,selectedCategory,resetTabIndexY])
 
         return (
-            <div className="games-library-my-games-menu-content" style={{"--menu-z-index": MENU_Z_INDEX} as CSSProperties}>
-                <MenuContentContainer  index={1} offsetIndex={6}>
-                    <MenuTitle title="My Games"/>
+            <div
+                className="games-library-my-games-menu-content"
+                style={{ "--menu-z-index": MENU_Z_INDEX } as CSSProperties}
+            >
+                <MenuContentContainer index={1} offsetIndex={6}>
+                    <MenuTitle title="My Games" />
                     <div className="games-library-my-games-menu-rows">
-                        <MenuSelectionCarousel menuNames={menuNames}/>
-                        <div className="games-library-my-games-menu-row" style={{alignItems: "start"}}>
+                        {menuNames.length == 1
+                            ? <p>{menuNames[0] ?? "<placeholder>"}</p>
+                            : <MenuSelectionCarousel menuNames={menuNames} />
+                        }
+                        <div className="games-library-my-games-menu-row" style={{ alignItems: "start" }} >
                             <LimitedButtonGroup limit={8} tabIndex={tabIndexY}>
-                                {gamesList.map((game, _) => {
-                                    return <GameTileButton selected={false}>{game}</GameTileButton>
-                                })}
+                                {gamesList.map(game => (
+                                    <GameTileButton key={game.gameLocationPath} selected={false} >{game.title}</GameTileButton>
+                                ))}
                             </LimitedButtonGroup>
                         </div>
-                        <div style={{height: "100%"}} className="games-library-my-games-menu-row">
-                            <p className="games-library-my-games-title-position-text">{tabIndexY + 1} of {gamesList.length}</p>
+
+                        <div style={{ height: "100%" }} className="games-library-my-games-menu-row">
+                            <p className="games-library-my-games-title-position-text">
+                                {gamesList.length === 0
+                                    ? "0 of 0"
+                                    : `${tabIndexY + 1} of ${gamesList.length}`}
+                            </p>
                         </div>
                     </div>
                 </MenuContentContainer>
@@ -82,32 +82,67 @@ export const GamesLibraryMyGamesMenuContent: MenuComponent = Object.assign(
     },
     {
         stateMachine: {
-            triggerUpInput: (context: StateMachineData) => {
+            triggerUpInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
-                if (context.menuStore.decreaseTabIndexY(currentPage, 1)) PlaySound(SOUNDS.MENU_NAVIGATION)
+
+                if (context.menuStore.decreaseTabIndexY(currentPage, 1)) {
+                    PlaySound(SOUNDS.MENU_NAVIGATION)
+                }
             },
 
-            triggerDownInput: (context: StateMachineData) => {
+            triggerDownInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
-                if (context.menuStore.increaseTabIndexY(currentPage, 1)) PlaySound(SOUNDS.MENU_NAVIGATION)
+
+                if (context.menuStore.increaseTabIndexY(currentPage, 1)) {
+                    PlaySound(SOUNDS.MENU_NAVIGATION)
+                }
             },
 
-            triggerLeftInput: (context: StateMachineData) => {
+            triggerLeftInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
-                if (context.menuStore.decreaseTabIndexX(currentPage, 1)) PlaySound(SOUNDS.MENU_NAVIGATION)
+
+                if (context.menuStore.decreaseTabIndexX(currentPage, 1)) {
+                    PlaySound(SOUNDS.MENU_NAVIGATION)
+                }
             },
 
-            triggerRightInput: (context: StateMachineData) => {
+            triggerRightInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
-                if (context.menuStore.increaseTabIndexX(currentPage, 1)) PlaySound(SOUNDS.MENU_NAVIGATION)
+
+                if (context.menuStore.increaseTabIndexX(currentPage, 1)) {
+                    PlaySound(SOUNDS.MENU_NAVIGATION)
+                }
             },
 
-            triggerEnterInput: (context: StateMachineData) => {
-                return undefined
+            triggerEnterInput: async(context: StateMachineData) => {
+                PlaySound(SOUNDS.SELECT)
+
+                const menu = {
+                    tabIndexX: 0,
+                    tabIndexY: 0,
+                    maxTabIndexX: 0,
+                    maxTabIndexY: 5,
+                    content: GamesLibraryMyGamesMenuStubContent
+                } as MenuDataState
+
+                const pushMenuData = context.menuStore.pushMenuData
+                const currentPage = context.globalStore.currentPage
+
+                pushMenuData(
+                    currentPage,
+                    menu.maxTabIndexX,
+                    menu.maxTabIndexY,
+                    menu.content,
+                    menu.tabIndexX,
+                    menu.tabIndexY
+                )
+
+                context.globalStore.setFullyHideMenus(true)
             },
 
-            triggerBackInput: (context: StateMachineData) => {
+            triggerBackInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
+
                 context.menuStore.popMenuData(currentPage)
                 PlaySound(SOUNDS.BACK)
             }

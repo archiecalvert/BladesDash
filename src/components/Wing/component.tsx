@@ -114,7 +114,7 @@ export function Wing({
         const backgroundX = getBackgroundXPosition()
 
         return left
-            ? backgroundX
+            ? backgroundX * 0.85
             : window.innerWidth - backgroundX - getSelfWidth() * 1.23
     }
 

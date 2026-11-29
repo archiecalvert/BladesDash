@@ -90,10 +90,18 @@ export const strings = {
                 title: "Download Games",
                 description: "Choose from a variety of games, including Xbox LIVE Arcade, Xbox Originals, demos, and more. Connect to Xbox LIVE to download games."
             },
-            auto_downloads: {
-                title: "Auto Downloads",
-                description: "Automatically download free trial versions of new Xbox LIVE Arcade games as they become available."
-            }
+            manage_library: {
+                title: "Manage Library",
+                description: "Configure your local game library, including:",
+                description2: <ul>
+                    <li>Add and Remove Games from your library, directly from your Xbox 360 storage devices</li>
+                    <li>Manage category tags to categorize your game titles</li>
+                </ul>
+            },
+            // auto_downloads: {
+            //     title: "Auto Downloads",
+            //     description: "Automatically download free trial versions of new Xbox LIVE Arcade games as they become available."
+            // }
         },
 // =========================
 //          MEDIA

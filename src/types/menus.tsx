@@ -1,23 +1,23 @@
 import type { ReactElement } from "react"
 import { GlobalState } from "../stores/globalStore"
 import { MenuState } from "../stores/menuStore"
+import { GamesStoreState } from "../stores/gamesStore"
 
-// information required to make action
 export interface StateMachineData {
     globalStore: GlobalState
+    gamesStore: GamesStoreState
     menuStore: MenuState
     tabIndexX: number
     tabIndexY: number
 }
 
-// interface defining user actions
 export interface MenuStateMachineActions {
-    triggerUpInput: (context: StateMachineData) => void | undefined
-    triggerDownInput: (context: StateMachineData) => void | undefined
-    triggerLeftInput: (context: StateMachineData) => void | undefined
-    triggerRightInput: (context: StateMachineData) => void | undefined
-    triggerEnterInput: (context: StateMachineData) => void | undefined
-    triggerBackInput: (context: StateMachineData) => void | undefined
+    triggerUpInput: (context: StateMachineData) => Promise<void | undefined>
+    triggerDownInput: (context: StateMachineData) => Promise<void | undefined>
+    triggerLeftInput: (context: StateMachineData) => Promise<void | undefined>
+    triggerRightInput: (context: StateMachineData) => Promise<void | undefined>
+    triggerEnterInput: (context: StateMachineData) => Promise<void | undefined>
+    triggerBackInput: (context: StateMachineData) => Promise<void | undefined>
 }
 
 export interface MenuType {

@@ -14,6 +14,8 @@ import { fromGlobalStore } from "../../../../stores/globalStore"
 import { fromMenuStore } from "../../../../stores/menuStore"
 import { MenuComponent, StateMachineData } from "../../../../types/menus"
 import { PlaySound, SOUNDS } from "../../../../utils/tauriWrapper"
+import { MemoryDeviceButton } from "../../../../components/Buttons/MemoryDeviceButton/component"
+import { LimitedButtonGroup } from "../../../../components/Buttons/LimitedButtonGroup/component"
 
 export const MemorySettingsMenuContent: MenuComponent = Object.assign(
     function MemorySettingsMenuContent() {
@@ -22,16 +24,24 @@ export const MemorySettingsMenuContent: MenuComponent = Object.assign(
             const content = state.menuData[currentOpenPage - 1]?.content
             return content?.[content.length - 1]
         })
-        const tabIndexY = currentMenuState?.tabIndexY ?? 0
+        const tabIndexY = currentMenuState?.tabIndexY
 
         return (
             <div className="memory-settings-menu-content" style={{"--menu-z-index": MENU_Z_INDEX} as CSSProperties}>
                 <MenuContentContainer  index={1} offsetIndex={6}>
-                    <MenuTitle title="Memory"/>
+                    <MenuTitle title="Storage Devices"/>
                     <div className="memory-settings-menu-rows">
-                        <div className="memory-settings-menu-row" style={{alignItems: "start"}}>
-                            <p>IMPLEMENTING LATER</p>
-                        </div>
+                        <LimitedButtonGroup limit={4} tabIndex={tabIndexY}>
+                            <MemoryDeviceButton selected={false} title={"Hard Drive"} storageAmountBytes={100000} maxStorageSizeBytes={200000}/>
+                            <MemoryDeviceButton selected={false} title={"Hard Drive"} storageAmountBytes={100000} maxStorageSizeBytes={200000}/>
+                            <MemoryDeviceButton selected={false} title={"Hard Drive"} storageAmountBytes={100000} maxStorageSizeBytes={200000}/>
+                            <MemoryDeviceButton selected={false} title={"Hard Drive"} storageAmountBytes={100000} maxStorageSizeBytes={200000}/>
+                            <MemoryDeviceButton selected={false} title={"Hard Drive"} storageAmountBytes={100000} maxStorageSizeBytes={200000}/>
+                            <MemoryDeviceButton selected={false} title={"Hard Drive"} storageAmountBytes={100000} maxStorageSizeBytes={200000}/>
+                            <MemoryDeviceButton selected={false} title={"Hard Drive"} storageAmountBytes={100000} maxStorageSizeBytes={200000}/>
+                            <MemoryDeviceButton selected={false} title={"Hard Drive"} storageAmountBytes={100000} maxStorageSizeBytes={200000}/>
+                            <MemoryDeviceButton selected={false} title={"Hard Drive"} storageAmountBytes={100000} maxStorageSizeBytes={200000}/>
+                        </LimitedButtonGroup>
                     </div>
                 </MenuContentContainer>
             </div>
@@ -39,28 +49,28 @@ export const MemorySettingsMenuContent: MenuComponent = Object.assign(
     },
     {
         stateMachine: {
-            triggerUpInput: (context: StateMachineData) => {
+            triggerUpInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
                 if (context.menuStore.decreaseTabIndexY(currentPage, 1)) PlaySound(SOUNDS.MENU_NAVIGATION)
             },
 
-            triggerDownInput: (context: StateMachineData) => {
+            triggerDownInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
                 if (context.menuStore.increaseTabIndexY(currentPage, 1)) PlaySound(SOUNDS.MENU_NAVIGATION)
             },
 
-            triggerLeftInput: (context: StateMachineData) => {
+            triggerLeftInput: async(context: StateMachineData) => {
             },
 
-            triggerRightInput: (context: StateMachineData) => {
+            triggerRightInput: async(context: StateMachineData) => {
 
             },
 
-            triggerEnterInput: (context: StateMachineData) => {
+            triggerEnterInput: async(context: StateMachineData) => {
                 return undefined
             },
 
-            triggerBackInput: (context: StateMachineData) => {
+            triggerBackInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
                 context.menuStore.popMenuData(currentPage)
                 context.globalStore.setFullyHideMenus(false)

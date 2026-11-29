@@ -26,6 +26,7 @@ import { MemorySettingsMenuContent } from "./Memory"
 import { NetworkSettingsMenuContent } from "./NetworkSettings"
 import { ComputersSettingsMenuContent } from "./Computers"
 import { VisionSettingsMenuContent } from "./Vision"
+import { GamesLibrarySettingsMenuContent } from "./GamesLibrarySettings"
 
 export const SettingsMenuContent: MenuComponent = Object.assign(
     function SettingsMenuContent() {
@@ -35,7 +36,7 @@ export const SettingsMenuContent: MenuComponent = Object.assign(
             return content?.[content.length - 1]
         })
         const tabIndexY = currentMenuState?.tabIndexY ?? 0
-
+        
         return (
             <div className="settings-menu-content" style={{"--menu-z-index": MENU_Z_INDEX} as CSSProperties}>
                 <MenuContentContainer  index={1} offsetIndex={6}>
@@ -44,7 +45,7 @@ export const SettingsMenuContent: MenuComponent = Object.assign(
                         <div className="settings-menu-row" style={{alignItems: "start"}}>
                             <ButtonGroup>
                                 <StandardButton selected={tabIndexY === 0} iconImage={ConsoleSettingsIcon}>Console Settings</StandardButton>
-                                <StandardButton selected={tabIndexY === 1} iconImage={FamilySettingsIcon}>Family Settings</StandardButton>
+                                <StandardButton selected={tabIndexY === 1} iconImage={FamilySettingsIcon}>Games Library</StandardButton>
                                 <StandardButton selected={tabIndexY === 2} iconImage={MemoryImage}>Memory</StandardButton>
                                 <StandardButton selected={tabIndexY === 3} iconImage={NetworkSettingsIcon}>Network Settings</StandardButton>
                                 <StandardButton selected={tabIndexY === 4} iconImage={ComputersIcon}>Computers</StandardButton>
@@ -66,24 +67,24 @@ export const SettingsMenuContent: MenuComponent = Object.assign(
     },
     {
         stateMachine: {
-            triggerUpInput: (context: StateMachineData) => {
+            triggerUpInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
                 if (context.menuStore.decreaseTabIndexY(currentPage, 1)) PlaySound(SOUNDS.MENU_NAVIGATION)
             },
 
-            triggerDownInput: (context: StateMachineData) => {
+            triggerDownInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
                 if (context.menuStore.increaseTabIndexY(currentPage, 1)) PlaySound(SOUNDS.MENU_NAVIGATION)
             },
 
-            triggerLeftInput: (context: StateMachineData) => {
+            triggerLeftInput: async(context: StateMachineData) => {
                 context.globalStore.setCurrentPage(prev => prev - 1)
             },
             
-            triggerRightInput: (context: StateMachineData) => {
+            triggerRightInput: async(context: StateMachineData) => {
             },
 
-            triggerEnterInput: (context: StateMachineData) => {
+            triggerEnterInput: async(context: StateMachineData) => {
                 PlaySound(SOUNDS.SELECT)    
                 const menus: Record<number, MenuDataState> = {
                     0: {
@@ -97,14 +98,13 @@ export const SettingsMenuContent: MenuComponent = Object.assign(
                         tabIndexX: 0,
                         tabIndexY: 0,
                         maxTabIndexX: 0,
-                        maxTabIndexY: 1,
-                        content: FamilySettingsMenuContent,
+                        maxTabIndexY: 2,
+                        content: GamesLibrarySettingsMenuContent,
                     } as MenuDataState,
                     2: {
                         tabIndexX: 0,
                         tabIndexY: 0,
                         maxTabIndexX: 0,
-                        maxTabIndexY: 0,
                         content: MemorySettingsMenuContent
                     } as MenuDataState,
                     3: {
@@ -145,7 +145,7 @@ export const SettingsMenuContent: MenuComponent = Object.assign(
                 PlaySound(SOUNDS.SECOND_LEVEL_OPEN)
             },
 
-            triggerBackInput: (context: StateMachineData) => {
+            triggerBackInput: async(context: StateMachineData) => {
 
             }
         }

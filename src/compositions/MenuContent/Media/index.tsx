@@ -4,13 +4,13 @@ import { DiscDrive } from "../../../components/DiscDrive/component"
 import { StandardButton } from "../../../components/Buttons/StandardButton/component"
 import { MenuUnderlay } from "../../../components/MenuUnderlay/component"
 import { BLADE_WHITESPACE_LEFT, BLADE_WHITESPACE_RIGHT, MENU_Z_INDEX } from "../../../utils/constants"
-import Xbox360Logo from "../../../assets/Images/Xbox_360.png"
 import type { CSSProperties } from "react"
 
 import "./index.css"
 import { MenuContentContainer } from "../../../components/MenuContentContainer/component"
 import { PlayerCardButton } from "../../../components/PlayerCardButton/component"
 
+import Xbox360Logo from "../../../assets/Images/Xbox_360.png"
 import MusicIcon from "../../../assets/icons/media/music.png"
 import PicturesIcon from "../../../assets/icons/media/pictures.png"
 import VideosIcon from "../../../assets/icons/media/videos.png"
@@ -67,29 +67,29 @@ export const MediaMenuContent: MenuComponent = Object.assign(
     },
     {
         stateMachine: {
-            triggerUpInput: (context: StateMachineData) => {
+            triggerUpInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
                 if (context.menuStore.decreaseTabIndexY(currentPage, 1)) PlaySound(SOUNDS.MENU_NAVIGATION)
             },
 
-            triggerDownInput: (context: StateMachineData) => {
+            triggerDownInput: async(context: StateMachineData) => {
                 const currentPage = context.globalStore.currentPage
                 if (context.menuStore.increaseTabIndexY(currentPage, 1)) PlaySound(SOUNDS.MENU_NAVIGATION)
             },
 
-            triggerLeftInput: (context: StateMachineData) => {
+            triggerLeftInput: async(context: StateMachineData) => {
                 context.globalStore.setCurrentPage(prev => prev - 1)
             },
             
-            triggerRightInput: (context: StateMachineData) => {
+            triggerRightInput: async(context: StateMachineData) => {
                 context.globalStore.setCurrentPage(prev => prev + 1)
             },
 
-            triggerEnterInput: (context: StateMachineData) => {
+            triggerEnterInput: async(context: StateMachineData) => {
                 return undefined
             },
 
-            triggerBackInput: (context: StateMachineData) => {
+            triggerBackInput: async(context: StateMachineData) => {
                 
             }
         }

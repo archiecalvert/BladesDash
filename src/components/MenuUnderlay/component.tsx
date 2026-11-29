@@ -34,7 +34,7 @@ export function MenuUnderlay({ offset = 0 }: MenuUnderlayProps) {
     const isActive = currentPage - offset - 1 === 0
     const previousFullyHideMenus = useRef(fullyHideMenus)
 
-    const left = `calc(15vh + ${offset} * 6.5vh)`
+    const left = `calc(13vh + ${offset} * 6.5vh)`
     useEffect(() => {
         const visibilityChanged = previousFullyHideMenus.current !== fullyHideMenus
 

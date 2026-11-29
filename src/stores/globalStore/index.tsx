@@ -1,4 +1,3 @@
-
 import { create } from "zustand"
 import type { SetStateAction } from "react"
 import { BLADE_COUNT, ENABLE_BOOT_ANIMATION, STARTING_BLADE } from "../../utils/constants"

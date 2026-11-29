@@ -13,7 +13,7 @@ import {
 import { GameTileButtonProps } from "../GameTileButton/component"
 
 interface LimitedButtonGroupProps {
-    children: ReactElement<GameTileButtonProps>[]
+    children: ReactElement<GameTileButtonProps>[] | ReactElement<GameTileButtonProps>
     style?: CSSProperties
     limit?: number
     tabIndex: number

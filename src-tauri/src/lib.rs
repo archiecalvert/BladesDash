@@ -1,9 +1,14 @@
-mod input;
 mod audio;
+mod input;
+mod filebrowser;
 
+use crate::input::init_controller_listener;
 use std::process::Command;
 use tauri::Manager;
-use crate::input::init_controller_listener;
+use filebrowser::{
+    get_drives,
+    read_directory,
+};
 
 #[tauri::command]
 fn greet(name: &str) -> String {
@@ -21,6 +26,7 @@ fn launch_app(location: &str) {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_store::Builder::new().build())
         .setup(|app| {
             let handle = app.handle().clone();
 
@@ -34,7 +40,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             greet,
             launch_app,
-            audio::play_audio
+            audio::play_audio,
+            get_drives,
+            read_directory,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -68,7 +68,7 @@ export function MenuContentContainer({
 
         const finalWidth = fullyHideMenus 
             ? (window.innerWidth - 1.85 * backgroundBounds.width)
-            : (window.innerWidth - 2 * backgroundBounds.width - window.innerWidth * 0.11)
+            : (window.innerWidth - 2 * backgroundBounds.width - window.innerWidth * 0.09)
 
         setWidth(finalWidth)
         setOffset(getOffsetPosition())
