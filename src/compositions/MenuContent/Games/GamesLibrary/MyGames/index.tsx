@@ -15,6 +15,7 @@ import { GameTileButton } from "../../../../../components/Buttons/GameTileButton
 import { LimitedButtonGroup } from "../../../../../components/Buttons/LimitedButtonGroup/component"
 import { GamesLibraryMyGamesMenuStubContent } from "./GameMenuStub"
 import { useSetNavigationBounds } from "../../../../../hooks/useSetNavigationBounds"
+import { FileEntry } from "../../../../../utils/fileOperations"
 
 export const GamesLibraryMyGamesMenuContent: MenuComponent = Object.assign(
     function GamesLibraryMyGamesMenuContent() {
@@ -25,7 +26,6 @@ export const GamesLibraryMyGamesMenuContent: MenuComponent = Object.assign(
             return content?.[content.length - 1]
         })
 
-        const setNavigationBounds = fromMenuStore(state => state.setNavigationBounds)
         const resetTabIndexY = fromMenuStore(state => state.resetTabIndexY)
 
         const tabIndexY = currentMenuState?.tabIndexY ?? 0
@@ -57,7 +57,7 @@ export const GamesLibraryMyGamesMenuContent: MenuComponent = Object.assign(
                     <MenuTitle title="My Games" />
                     <div className="games-library-my-games-menu-rows">
                         {menuNames.length == 1
-                            ? <p>{menuNames[0] ?? "<placeholder>"}</p>
+                            ? <p className="menu-selection-carousel-selected menu-selection-carousel-items">{menuNames[0] ?? "<placeholder>"}</p>
                             : <MenuSelectionCarousel menuNames={menuNames} />
                         }
                         <div className="games-library-my-games-menu-row" style={{ alignItems: "start" }} >
@@ -115,6 +115,33 @@ export const GamesLibraryMyGamesMenuContent: MenuComponent = Object.assign(
             },
 
             triggerEnterInput: async(context: StateMachineData) => {
+                function getCurrentGame() {
+                    const currentOpenPage = context.globalStore.currentPage
+                    const content = context.menuStore.menuData[currentOpenPage - 1]?.content
+                    const currentMenuState = content?.[content.length - 1]
+                    
+                    const categories = context.gamesStore.categories
+                    const games = context.gamesStore.games
+
+                    const menuNames = [ ALL_GAMES_CATEGORY, ...Object.keys(categories).filter( category => category !== ALL_GAMES_CATEGORY ) ]
+                    const selectedCategory = menuNames.length > 0 ? menuNames[Math.abs(context.tabIndexX % menuNames.length)] : ALL_GAMES_CATEGORY
+                    
+                    const gamesList = (categories[selectedCategory] ?? [])
+                        .map(gamePath => games[gamePath])
+                        .filter(game => game !== undefined)
+
+                    const currentGame = gamesList[context.tabIndexY]
+                    const gameAsFileEntry = {
+                            name: currentGame.title,
+                            path: currentGame.gameLocationPath,
+                            is_directory: false,
+                            size: -1,
+                            extension: ""
+                    } as FileEntry
+
+                    return gameAsFileEntry
+                }
+
                 PlaySound(SOUNDS.SELECT)
 
                 const menu = {
@@ -134,7 +161,10 @@ export const GamesLibraryMyGamesMenuContent: MenuComponent = Object.assign(
                     menu.maxTabIndexY,
                     menu.content,
                     menu.tabIndexX,
-                    menu.tabIndexY
+                    menu.tabIndexY,
+                    {
+                        fileEntry: getCurrentGame()
+                    }
                 )
 
                 context.globalStore.setFullyHideMenus(true)

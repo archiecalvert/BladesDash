@@ -15,22 +15,6 @@ import { LimitedButtonGroup } from "../../../../../../components/Buttons/Limited
 
 export const GamesLibraryMyGamesMenuStubContent: MenuComponent = Object.assign(
     function GamesLibraryMyGamesMenuStubContent() {
-        const GAMES = [
-            ["Halo 3", "Gears of War 2", "Forza Motorsport 4", "Fable II", "Call of Duty: Black Ops", "Red Dead Redemption", "Minecraft: Xbox 360 Edition", "Skate 3", "Left 4 Dead 2", "GTA IV", "Halo Reach", "Portal 2"],
-            ["GTA V", "Halo 3", "Forza Horizon", "Fable III", "Call of Duty: Modern Warfare 2", "Skate 3", "Mass Effect 2", "Gears of War 3", "Batman: Arkham City", "Bioshock Infinite", "Red Dead Redemption", "Far Cry 3"],
-            ["Gears of War", "Halo Reach", "Assassin's Creed II", "Forza Motorsport 4", "Call of Duty: Black Ops II", "Borderlands 2", "Minecraft: Xbox 360 Edition", "Fable II", "Dead Space", "Alan Wake", "Portal 2", "Saints Row: The Third"],
-            ["Halo 4", "GTA V", "Gears of War 3", "Forza Horizon", "Skate 2", "Fallout 3", "Call of Duty: Modern Warfare 3", "Red Dead Redemption", "Batman: Arkham Asylum", "Left 4 Dead 2", "Bioshock", "Crackdown"]
-        ];
-
-        const [gamesList, setGamesList] = useState<string[]>(GAMES[0])
-
-        const menuNames = [
-            "All Games",
-            "Arcade",
-            "Demos",
-            "Recently Downloaded",
-            "Recently Played",
-        ]
 
         const currentOpenPage = fromGlobalStore(state => state.currentPage)
         const currentMenuState = fromMenuStore(state => {
@@ -41,7 +25,8 @@ export const GamesLibraryMyGamesMenuStubContent: MenuComponent = Object.assign(
         const tabIndexY = currentMenuState?.tabIndexY ?? 0
         const tabIndexX = currentMenuState?.tabIndexX ?? 0
 
-        const currentGame = "<game placeholder>"
+        const game = currentMenuState.params?.fileEntry
+        const currentGame = game?.name
 
         return (
             <div className="games-library-my-games-menu-content" style={{"--menu-z-index": MENU_Z_INDEX} as CSSProperties}>
@@ -87,6 +72,19 @@ export const GamesLibraryMyGamesMenuStubContent: MenuComponent = Object.assign(
 
             triggerEnterInput: async(context: StateMachineData) => {
                 PlaySound(SOUNDS.SELECT)
+                const currentOpenPage = context.globalStore.currentPage
+                const content = context.menuStore.menuData[currentOpenPage - 1]?.content
+                const currentMenuState = content?.[content.length - 1]
+                const currentGame = currentMenuState?.params?.fileEntry
+                if (!currentGame) return
+                if (context.tabIndexY == 0) {
+                    // add path
+                    OpenApplication(currentGame.path)
+                } else if(context.tabIndexY == currentMenuState.maxTabIndexY) {
+                    // delete path
+                    console.log("Deleting: ", currentGame)
+                    context.gamesStore.deleteGame(currentGame.path)
+                }
             },
 
             triggerBackInput: async(context: StateMachineData) => {

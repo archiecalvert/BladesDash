@@ -128,7 +128,7 @@ export const fromGamesStore = create<GamesStoreState>()(
                                 : state.currentGameSelected
                     }
                 })
-
+                
                 await discStore.flush()
             },
             assignGameToCategory: async (category, gamePath) => {

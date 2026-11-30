@@ -15,6 +15,7 @@ import { GamesLibraryMyGamesMenuStubContent } from "../../../../Games/GamesLibra
 import { useSetNavigationBounds } from "../../../../../../hooks/useSetNavigationBounds"
 
 import "./index.css"
+import { GameAddStubMenuContent } from "./GameMenuStub"
 
 export const StorageDriveStubMenuContent: MenuComponent = Object.assign(
     function StorageDriveStubMenuContent() {
@@ -127,7 +128,8 @@ export const StorageDriveStubMenuContent: MenuComponent = Object.assign(
                         tabIndexX: 0,
                         tabIndexY: 0,
                         maxTabIndexX: 0,
-                        content: GamesLibraryMyGamesMenuStubContent,
+                        maxTabIndexY: 3,
+                        content: GameAddStubMenuContent,
                     } as MenuDataState
                     
                     pushMenuData(
