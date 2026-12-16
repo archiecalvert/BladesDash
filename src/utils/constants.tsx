@@ -5,6 +5,9 @@ export const USE_XBOX_ORIGINAL_BOOT_ANIMATION = false;
 export const THROTTLE_INPUTS = false;
 export const STARTING_BLADE = 3
 
+// ============ | BACKEND CONFIG | ===========
+export const BACKEND_URL = "http://localhost:5088"
+
 // ============== | Z-INDEXES | ==============
 export const WAVES_BACKGROUND_Z_INDEX = 0           // base background image
 export const COLOURED_BACKGROUND_Z_INDEX = 1        // coloured backgrounds

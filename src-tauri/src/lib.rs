@@ -1,10 +1,13 @@
+
 mod audio;
 mod input;
 mod filebrowser;
+mod backend;
 
 use crate::input::init_controller_listener;
 use std::process::Command;
-use tauri::Manager;
+use tauri::{Manager, RunEvent};
+
 use filebrowser::{
     get_drives,
     read_directory,
@@ -25,7 +28,7 @@ fn launch_app(location: &str) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_store::Builder::new().build())
         .setup(|app| {
             let handle = app.handle().clone();
@@ -33,6 +36,8 @@ pub fn run() {
             init_controller_listener(handle.clone());
 
             app.manage(audio::AudioManager::new(handle));
+
+            backend::BackendProcess::start(app)?;
 
             Ok(())
         })
@@ -44,6 +49,16 @@ pub fn run() {
             get_drives,
             read_directory,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application");
+
+    app.run(|app_handle, event| {
+        if let RunEvent::Exit = event {
+            if let Some(backend) =
+                app_handle.try_state::<backend::BackendProcess>()
+            {
+                backend.shutdown();
+            }
+        }
+    });
 }

@@ -3,7 +3,7 @@ import {  useEffect } from "react";
 import { BootAnimationComponent } from "./components/BootAnim/component";
 import { BladeBackground } from './components/Blade/Background/component';
 import {  PlaySound, SOUNDS } from './utils/tauriWrapper';
-import {  FORCE_FULLSCREEN } from './utils/constants';
+import {  BACKEND_URL, FORCE_FULLSCREEN } from './utils/constants';
 import { MenuManager } from './components/MenuManager/component';
 import { Wing } from './components/Wing/component';
 import { fromGlobalStore } from './stores/globalStore';
@@ -24,6 +24,7 @@ function App() {
 
 	useEffect(() => {
 		if (FORCE_FULLSCREEN && !isOnWeb) getCurrentWindow().setFullscreen(true)
+		fetch(`${BACKEND_URL}/filesystem/drives`).then(r => console.log(r))
 	}, []);
 
 	useEffect(() => {
