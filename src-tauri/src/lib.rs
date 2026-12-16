@@ -1,22 +1,11 @@
 
 mod audio;
 mod input;
-mod filebrowser;
 mod backend;
 
 use crate::input::init_controller_listener;
 use std::process::Command;
 use tauri::{Manager, RunEvent};
-
-use filebrowser::{
-    get_drives,
-    read_directory,
-};
-
-#[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
-}
 
 #[tauri::command]
 fn launch_app(location: &str) {
@@ -43,11 +32,8 @@ pub fn run() {
         })
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
-            greet,
             launch_app,
             audio::play_audio,
-            get_drives,
-            read_directory,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application");

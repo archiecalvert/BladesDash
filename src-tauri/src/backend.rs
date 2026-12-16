@@ -68,7 +68,6 @@ impl BackendProcess {
             return;
         };
 
-        // Close stdin to signal the C# backend.
         drop(child.stdin.take());
 
         let deadline = Instant::now() + Duration::from_secs(2);
@@ -82,7 +81,6 @@ impl BackendProcess {
                 }
 
                 _ => {
-                    // Graceful shutdown failed: force termination.
                     let _ = child.kill();
                     let _ = child.wait();
                     return;
